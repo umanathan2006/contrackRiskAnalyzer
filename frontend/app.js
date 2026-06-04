@@ -3,7 +3,7 @@
  * Frontend JS: handles tab switching, file upload, API calls, result rendering
  */
 
-const API_BASE = "http://localhost:8000";
+const API_BASE = "https://contrackriskanalyzer.onrender.com";
 
 let currentTab = "file";
 let selectedFile = null;
