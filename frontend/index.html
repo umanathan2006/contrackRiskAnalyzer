@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexAI — AI Legal Document Analyzer</title>
+  <meta name="description" content="Upload any legal contract and instantly get risk scores, key clauses, and plain-English explanations powered by multi-agent AI." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>" />
+</head>
+<body>
+
+<!-- ── Header ───────────────────────────────────────────────── -->
+<header>
+  <nav class="nav-inner">
+    <div class="logo">
+      <div class="logo-icon">⚖️</div>
+      <div class="logo-text">Lex<span>AI</span></div>
+    </div>
+    <div class="nav-badge">POWERED BY GROQ + LLAMA 3</div>
+  </nav>
+</header>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">Multi-Agent Legal Intelligence</div>
+    <h1>Analyze Any Contract<br>with <span class="gradient-text">AI Agents</span></h1>
+    <p>Upload a PDF or paste text — get risk scores, detected clauses, and plain-English explanations in seconds.</p>
+    <div class="hero-agents">
+      <div class="agent-chip"><span class="dot dot-cyan"></span>Document Retrieval Agent</div>
+      <div class="agent-chip"><span class="dot dot-blue"></span>Clause Detection Agent</div>
+      <div class="agent-chip"><span class="dot dot-red" style="background:#ef4444;box-shadow:0 0 8px #ef4444"></span>Risk Analysis Agent</div>
+      <div class="agent-chip"><span class="dot dot-green"></span>Legal Explanation Agent</div>
+    </div>
+  </section>
+
+  <!-- Upload Card -->
+  <section class="upload-section" id="uploadSection">
+    <div class="section-title">Upload Document</div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tabFile" onclick="switchTab('file')">📂 Upload File</button>
+      <button class="tab-btn" id="tabText" onclick="switchTab('text')">📝 Paste Text</button>
+    </div>
+
+    <!-- File Panel -->
+    <div class="file-panel active" id="filePanel">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".pdf,.txt,.docx" />
+        <div class="drop-icon">📄</div>
+        <h3>Drop your contract here</h3>
+        <p>or click to browse files</p>
+        <div class="file-types">
+          <span class="file-type-badge">PDF</span>
+          <span class="file-type-badge">DOCX</span>
+          <span class="file-type-badge">TXT</span>
+        </div>
+      </div>
+      <div class="selected-file" id="selectedFile">
+        <span>✅</span>
+        <span id="selectedFileName"></span>
+      </div>
+    </div>
+
+    <!-- Text Panel -->
+    <div class="text-panel" id="textPanel">
+      <textarea id="docText" placeholder="Paste your contract or legal document text here...
+
+Example: This Service Agreement is entered into by and between Client and Provider...
+Minimum 50 characters required."></textarea>
+    </div>
+
+    <!-- Error -->
+    <div class="error-card" id="errorCard">
+      <span>⚠️</span>
+      <span id="errorMessage">Something went wrong.</span>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+      🔍 Analyze Document with AI Agents
+    </button>
+  </section>
+
+  <!-- Loading -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:0.4rem">Analyzing your document...</h3>
+    <p style="font-size:0.85rem;color:var(--text-secondary)">4 AI agents are working in parallel</p>
+    <ul class="loading-steps" id="loadingSteps">
+      <li id="step1"><span class="step-dot"></span>Document Retrieval Agent — Fetching legal context from RAG</li>
+      <li id="step2"><span class="step-dot"></span>Clause Detection Agent — Identifying key clauses</li>
+      <li id="step3"><span class="step-dot"></span>Risk Analysis Agent — Scoring contract risks</li>
+      <li id="step4"><span class="step-dot"></span>Legal Explanation Agent — Generating plain-English summary</li>
+    </ul>
+  </div>
+
+  <!-- Results -->
+  <section id="results">
+
+    <!-- Risk Score Card -->
+    <div class="risk-score-card" id="riskScoreCard">
+      <div class="risk-gauge">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle class="gauge-bg" cx="60" cy="60" r="50"/>
+          <circle class="gauge-fill" id="gaugeFill" cx="60" cy="60" r="50"
+            stroke-dasharray="314" stroke-dashoffset="314" stroke="#3b82f6"/>
+        </svg>
+        <div class="gauge-text">
+          <div class="gauge-score" id="gaugeScore">0</div>
+          <div class="gauge-label">/ 100</div>
+        </div>
+      </div>
+      <div class="risk-info">
+        <h2>Contract Risk Assessment</h2>
+        <div class="risk-level-badge" id="riskLevelBadge">LOW</div>
+        <p id="riskSummaryText">Analysis complete. See detailed findings below.</p>
+      </div>
+    </div>
+
+    <!-- Clauses + Risks Grid -->
+    <div class="results-grid">
+
+      <!-- Clauses -->
+      <div class="result-card" id="clausesCard">
+        <div class="card-header">
+          <div class="card-icon icon-blue">📋</div>
+          <div class="card-title">Detected Clauses</div>
+          <div class="card-count" id="clauseCount">0 found</div>
+        </div>
+        <div id="clausesList"></div>
+      </div>
+
+      <!-- Risks -->
+      <div class="result-card" id="risksCard">
+        <div class="card-header">
+          <div class="card-icon icon-red">⚠️</div>
+          <div class="card-title">Risk Items</div>
+          <div class="card-count" id="riskCount">0 found</div>
+        </div>
+        <div id="risksList"></div>
+      </div>
+
+    </div>
+
+    <!-- Explanation + Obligations full width -->
+    <div class="result-card full-width" id="explanationCard">
+      <div class="card-header">
+        <div class="card-icon icon-green">💡</div>
+        <div class="card-title">Plain-English Explanation</div>
+      </div>
+
+      <p class="explanation-text" id="explanationText"></p>
+
+      <div class="sub-grid">
+        <div>
+          <div class="sub-section-title">📌 Key Obligations</div>
+          <ul class="obligation-list" id="obligationList"></ul>
+        </div>
+        <div>
+          <div class="sub-section-title">💬 Recommendations</div>
+          <ul class="recommendation-list" id="recommendationList"></ul>
+        </div>
+      </div>
+
+      <button class="rag-toggle" id="ragToggle" onclick="toggleRag()">
+        🗄️ View RAG Legal Context Used ▾
+      </button>
+      <div class="rag-content" id="ragContent"></div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ── Footer ───────────────────────────────────────────────── -->
+<footer>
+  <strong>LexAI</strong> — Powered by <strong>Groq Llama 3.1</strong> · LangChain Agents · ChromaDB RAG
+  <br><span style="margin-top:4px;display:block">⚠️ For informational purposes only. Always consult a licensed attorney.</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

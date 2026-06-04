@@ -1,0 +1,20 @@
+# Python cache and byte-code
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment variables
+.env
+
+# Vector Database (re-created dynamically on startup)
+backend/rag/chroma_db/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+
+# OS metadata
+.DS_Store
+Thumbs.db
